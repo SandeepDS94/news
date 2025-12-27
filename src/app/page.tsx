@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getTopHeadlines, searchNews } from '@/lib/news';
-import { analyzeNews } from '@/lib/gemini';
+import { analyzeNews } from '@/lib/groq';
 import { Article, AnalysisResult } from '@/types';
 import NewsCard from '@/components/NewsCard';
 import AnalysisResultDisplay from '@/components/AnalysisResult';
@@ -15,6 +15,8 @@ export default function Home() {
   const [analyzingArticleUrl, setAnalyzingArticleUrl] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [resultModalOpen, setResultModalOpen] = useState(false);
+  const [manualText, setManualText] = useState('');
+  const [isManualVerifying, setIsManualVerifying] = useState(false);
 
   useEffect(() => {
     loadHeadlines();
@@ -23,7 +25,11 @@ export default function Home() {
   const loadHeadlines = async () => {
     setLoading(true);
     const data = await getTopHeadlines();
-    setArticles(data.filter(a => a.urlToImage && a.title !== '[Removed]')); // Filter junk
+    if (Array.isArray(data)) {
+      setArticles(data.filter(a => a.urlToImage && a.title !== '[Removed]'));
+    } else {
+      setArticles([]);
+    }
     setLoading(false);
   };
 
@@ -33,7 +39,11 @@ export default function Home() {
 
     setLoading(true);
     const data = await searchNews(searchQuery);
-    setArticles(data.filter(a => a.urlToImage && a.title !== '[Removed]'));
+    if (Array.isArray(data)) {
+      setArticles(data.filter(a => a.urlToImage && a.title !== '[Removed]'));
+    } else {
+      setArticles([]);
+    }
     setLoading(false);
   };
 
@@ -53,6 +63,30 @@ export default function Home() {
       setResultModalOpen(true);
     }
     setAnalyzingArticleUrl(null);
+  };
+
+  const handleManualVerify = async () => {
+    if (!manualText.trim()) return;
+
+    setIsManualVerifying(true);
+    setAnalysisResult(null);
+    setResultModalOpen(true);
+
+    try {
+      const result = await analyzeNews(manualText);
+      if (result) {
+        setAnalysisResult(result);
+      } else {
+        // Handle error essentially by just closing or showing something else, 
+        // but for now we expect analyzeNews to handle internal errors or return null.
+        setResultModalOpen(false);
+      }
+    } catch (error) {
+      console.error(error);
+      setResultModalOpen(false);
+    } finally {
+      setIsManualVerifying(false);
+    }
   };
 
   return (
@@ -95,6 +129,37 @@ export default function Home() {
             />
             <Search className="absolute left-3 top-3.5 text-zinc-400" size={18} />
           </form>
+        </div>
+
+        {/* Manual Verification Section */}
+        <div className="mb-10 bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-sm border border-zinc-200 dark:border-zinc-800">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            VeriNews Checker
+            <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-medium">Powered by Google</span>
+          </h2>
+          <div className="flex flex-col gap-4">
+            <textarea
+              value={manualText}
+              onChange={(e) => setManualText(e.target.value)}
+              placeholder="Paste any news text or headline here to verify its credibility using Google Search..."
+              className="w-full h-32 p-4 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-sm transition-all"
+            />
+            <div className="flex justify-end">
+              <button
+                onClick={handleManualVerify}
+                disabled={!manualText.trim() || isManualVerifying}
+                className="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+              >
+                {isManualVerifying ? (
+                  <>
+                    <Loader2 className="animate-spin" size={16} /> Checking...
+                  </>
+                ) : (
+                  'Check Real or Fake'
+                )}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Section Title */}

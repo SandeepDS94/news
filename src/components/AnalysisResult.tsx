@@ -46,10 +46,13 @@ const AnalysisResultDisplay: React.FC<AnalysisResultProps> = ({ result, classNam
                         {isUncertain && <AlertTriangle size={48} className="text-yellow-600" />}
                     </div>
                     <div className={clsx("text-4xl font-black mb-1", scoreColor)}>
-                        {result.realFakeScore}/100
+                        {result.realFakeScore}%
                     </div>
-                    <div className="text-sm font-medium text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
-                        Credibility Score
+                    <div className="text-sm font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                        {isReal ? 'LIKELY REAL' : isFake ? 'LIKELY FAKE' : 'UNCERTAIN'}
+                    </div>
+                    <div className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+                        Confidence Score
                     </div>
                     <p className="mt-2 text-xs text-zinc-600 max-w-[80%]">
                         {result.confidenceJustification}

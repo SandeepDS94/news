@@ -73,7 +73,7 @@ const NewsCard: React.FC<NewsCardProps> = ({ article, onAnalyze, isAnalyzing }) 
                         ) : (
                             <>
                                 <BrainCircuit size={14} />
-                                Analyze AI
+                                Check Real/Fake
                             </>
                         )}
                     </button>

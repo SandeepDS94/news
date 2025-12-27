@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VeriNews AI
 
-## Getting Started
+A Next.js application that fetches top headlines and uses AI (Groq/Llama 3) to verify the credibility of news articles ("Real vs Fake").
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Top Headlines**: Fetches latest news using News API.
+- **Search**: Search for specific topics.
+- **AI Verification**:
+    - **News Cards**: One-click "Check Real/Fake" button on every article.
+    - **Manual Check**: Paste any text/rumor to verify its credibility.
+- **AI Engine**: Powered by Groq (Llama 3.3 70B Versatile) for high-speed analysis.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup & Execution
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Prerequisites
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js (v18+)
+- npm
 
-## Learn More
+### Installation
 
-To learn more about Next.js, take a look at the following resources:
+1.  **Clone the repository**:
+    ```bash
+    git clone https://github.com/SandeepDS94/news.git
+    cd news
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3.  **Environment Setup**:
+    Create a `.env.local` file in the root directory and add your API keys:
 
-## Deploy on Vercel
+    ```env
+    NEWS_API_KEY=your_news_api_key
+    GROQ_API_KEY=your_groq_api_key
+    # Optional: For legacy features
+    GEMINI_API_KEY=your_gemini_api_key
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    > **Note**: You can get keys from [NewsAPI.org](https://newsapi.org/) and [Groq Console](https://console.groq.com/).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Running the Project
+
+1.  **Start the development server**:
+    ```bash
+    npm run dev
+    ```
+    *(Or `npm run dev -- -p 3001` if port 3000 is busy)*
+
+2.  **Open the application**:
+    Visit [http://localhost:3000](http://localhost:3000) (or whichever port is displayed in the terminal).
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Styling**: Tailwind CSS
+- **AI**: Groq SDK (@google/generative-ai legacy support included)
+- **Icons**: Lucide React
